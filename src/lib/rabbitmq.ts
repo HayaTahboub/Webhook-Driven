@@ -1,4 +1,4 @@
-import amqplib,{ Channel, Connection } from "amqplib";
+import amqplib from "amqplib";
 
 const QUEUE = "jobs";
 let channel: amqplib.Channel | null = null;
@@ -17,7 +17,7 @@ async function getChannel(): Promise<amqplib.Channel> {
             } catch (error) {
                 retries--;
                 console.log(`RabbitMQ not ready, retrying... (${retries} attempts left)`);
-                await new Promise(r => setTimeout(r, 3000)); // wait 3s between retries
+                await new Promise(r => setTimeout(r, 3000)); 
             }
         }
         if (!channel) throw new Error("Failed to connect to RabbitMQ after multiple retries");
