@@ -1,0 +1,9 @@
+import { pgTable, uuid, text, timestamp } from "drizzle-orm/pg-core";
+import { pipelines } from "./pipelines";
+
+export const subscribers = pgTable("subscribers", {
+    id: uuid("id").primaryKey().defaultRandom(),
+    pipelineId: uuid("pipeline_id").notNull().references(() => pipelines.id, { onDelete: "cascade" }),
+    targetUrl: text("target_url").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+});
