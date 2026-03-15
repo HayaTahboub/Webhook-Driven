@@ -1,8 +1,8 @@
 import axios from "axios";
 import * as deliveryRepo from "../repositories/deliveryAttempt";
+import { Subscriber, CreateDeliveryAttemptBody } from "../../types";
 
-
-export async function deliverToSubscribers(jobId: string, subscribers: any[], result: any) {
+export async function deliverToSubscribers(jobId: string, subscribers: Subscriber[], result: Record<string, any>): Promise<void> {
   for (const subscriber of subscribers) {
     let delivered = false;
 
@@ -17,7 +17,7 @@ export async function deliverToSubscribers(jobId: string, subscribers: any[], re
           attemptNumber: attempt,
           status: "success",
           responseCode: res.status,
-        });
+        } as CreateDeliveryAttemptBody);
 
         if (delivered) break;
       } catch (error: any) {
@@ -29,7 +29,7 @@ export async function deliverToSubscribers(jobId: string, subscribers: any[], re
           attemptNumber: attempt,
           status: "failed",
           responseCode,
-        });
+        } as CreateDeliveryAttemptBody);
 
  
         await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
