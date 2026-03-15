@@ -3,13 +3,14 @@ import { consumeJob } from '../lib/rabbitmq';
 import { ProcessorFactory } from './processors/ProcessorFactory';
 import { getSubscribersByPipelineId } from "../api/repositories/subscriber";
 import { deliverToSubscribers } from "./services/delivery";
-import * as jobRepo from './repositories/job';
+import * as jobRepo from '../api/repositories/job';
+import { JobMessage, Job, ProcessorStep } from "../types";
 
 dotenv.config();
 
 console.log("Worker Service Running");
-consumeJob(async (msg: any) => {
-  const job = await jobRepo.getJobById(msg.jobId);
+consumeJob(async (msg: JobMessage): Promise<void> => {
+  const job: Job = await jobRepo.getJobById(msg.jobId);
   if (!job) {
     console.error(`Job ${msg.jobId} not found`);
     return;
@@ -18,12 +19,12 @@ consumeJob(async (msg: any) => {
   await jobRepo.updateJob(msg.jobId, { status: "processing" });
 
   try {
-    let result = job.payload;
+    let result: Record<string, any> = job.payload;
 
     // loop through all processors in order
-    for (const processor of msg.actionTypes) {
-      const p = ProcessorFactory.create(processor.type);
-      result = await p.execute(result, processor.config);
+    for (const processorStep of msg.actionTypes as ProcessorStep[]) {
+      const p = ProcessorFactory.create(processorStep.type);
+      result = await p.execute(result, processorStep.config);
     }
 
     await jobRepo.updateJob(job.id, {

@@ -67,7 +67,7 @@ describe("Full Pipeline Flow", () => {
           targetUrl: "not-a-valid-url",
         });
       } catch (error: any) {
-        expect(error.response.status).toBe(500);
+        expect(error.response.status).toBe(400);
       }
     });
   });
@@ -93,7 +93,7 @@ describe("Full Pipeline Flow", () => {
           { name: "test" }
         );
       } catch (error: any) {
-        expect(error.response.status).toBe(500);
+        expect(error.response.status).toBe(404);
       }
     });
   });
@@ -162,23 +162,22 @@ describe("Full Pipeline Flow", () => {
       });
       const filterPipelineId = pipeline.data.id;
 
-      // trigger webhook with amount that fails the filter
       const webhook = await axios.post(`${API}/webhooks/${filterPipelineId}`, {
-        amount: 50, // less than 1000, should be skipped
+        amount: 50,
       });
       const filterJobId = webhook.data.jobId;
 
-      // wait for worker
       let status = "queued";
       for (let i = 0; i < 15; i++) {
         await new Promise((r) => setTimeout(r, 2000));
         const res = await axios.get(`${API}/jobs/${filterJobId}`);
         status = res.data.status;
+        console.log(`   checking filter job status... ${status}`);
         if (status === "skipped" || status === "failed") break;
       }
 
       expect(status).toBe("skipped");
       console.log("✅ Filter job correctly skipped");
-    });
+    }, 40000); 
   });
 });

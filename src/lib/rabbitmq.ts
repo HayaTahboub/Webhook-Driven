@@ -1,4 +1,5 @@
 import amqplib from "amqplib";
+import { JobMessage } from "../types";
 
 const QUEUE = "jobs";
 let channel: amqplib.Channel | null = null;
@@ -25,7 +26,7 @@ async function getChannel(): Promise<amqplib.Channel> {
     return channel as amqplib.Channel;
 }
 
-export async function consumeJob(callback: (jobMessage: any) => Promise<void>){
+export async function consumeJob(callback: (jobMessage: JobMessage) => Promise<void>): Promise<void> {
   try {
     const channel = await getChannel();
     console.log(`Waiting for messages in ${QUEUE}...`);
@@ -48,7 +49,7 @@ export async function consumeJob(callback: (jobMessage: any) => Promise<void>){
 }
 
 
-export async function publishJob(jobMessage: any) {
+export async function publishJob(jobMessage: JobMessage): Promise<void> {
   try {
     const channel = await getChannel();
     channel.sendToQueue(QUEUE, Buffer.from(JSON.stringify(jobMessage)), { persistent: true });
